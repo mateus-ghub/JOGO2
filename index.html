@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio das Permutações: Análise Combinatória</title>
+    <style>
+        :root {
+            --bg-base: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-element: #f1f5f9;
+            --primary: #2563eb;
+            --primary-glow: rgba(37, 99, 235, 0.2);
+            --secondary: #db2777;
+            --secondary-glow: rgba(219, 39, 119, 0.2);
+            --success: #16a34a;
+            --warning: #ea580c;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 0);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+
+        /* --- TELA DE START --- */
+        #start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-base);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            background-image: radial-gradient(rgba(37, 99, 235, 0.1) 1px, transparent 0);
+            background-size: 32px 32px;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            padding: 2rem;
+        }
+
+        .title-container {
+            text-align: center;
+        }
+
+        .main-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: var(--primary);
+            text-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            margin-top: 0.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--primary-glow);
+            transition: all 0.2s ease;
+        }
+
+        .btn-start:hover {
+            background-color: #1d4ed8;
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px var(--primary-glow);
+        }
+
+        /* --- INTERFACE PRINCIPAL --- */
+        #game-container {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.5s ease;
+            max-width: 1200px;
+            width: 100%;
+            display: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+        }
+
+        .char-banner {
+            display: flex;
+            background: var(--bg-surface);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            gap: 1.5rem;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border-left: 5px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .char-banner.shake-error {
+            animation: glitchShake 0.4s ease-in-out;
+            border-left-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(219, 39, 119, 0.2);
+        }
+
+        .char-banner.pulse-success {
+            animation: successPulse 0.5s ease-in-out;
+            border-left-color: var(--success);
+            box-shadow: 0 0 15px rgba(22, 163, 74, 0.2);
+        }
+
+        @keyframes glitchShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(2px); }
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .char-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.3rem;
+            background: var(--bg-element);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+        
+        .char-banner.shake-error .char-avatar { transform: scale(0.9); border-color: var(--secondary); }
+        .char-banner.pulse-success .char-avatar { transform: scale(1.1); border-color: var(--success); }
+
+        .char-name {
+            font-weight: bold;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .char-text {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        @media (max-width: 950px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background-color: var(--bg-surface);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            position: relative;
+        }
+
+        .game-core {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 400px;
+        }
+
+        .stage-badge {
+            position: absolute;
+            top: 1.2rem;
+            left: 1.2rem;
+            background-color: var(--bg-element);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        .counter-badge {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+
+        .slots-container {
+            display: flex;
+            gap: 1rem;
+            margin: 5rem 0 3rem 0;
+            padding: 1.2rem;
+            border-radius: 12px;
+            background-color: var(--bg-element);
+            border: 2px dashed var(--border);
+        }
+
+        .letter-node {
+            background: var(--bg-surface);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            font-size: 2.5rem;
+            font-weight: bold;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+
+        .letter-node:active { cursor: grabbing; }
+        .letter-node.dragging { opacity: 0.3; transform: scale(0.8); }
+        .letter-node.over { transform: scale(1.1); border-color: var(--secondary); }
+
+        .feedback-banner {
+            height: 45px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.5px;
+            transition: color 0.2s;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .collection-grid {
+            background-color: var(--bg-element);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            height: 180px;
+            overflow-y: auto;
+            padding: 0.8rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            align-content: start;
+        }
+
+        .discovered-item {
+            background-color: rgba(22, 163, 74, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 0.4rem;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .math-box {
+            border-color: var(--border);
+        }
+
+        .math-formula {
+            background-color: var(--bg-element);
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            text-align: center;
+            font-size: 1.3rem;
+            color: var(--secondary);
+            font-weight: bold;
+            border-left: 4px solid var(--secondary);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-screen {
+            text-align: center;
+            animation: popIn 0.5s ease forwards;
+            padding: 1rem;
+        }
+        .success-screen h2 { color: var(--success); font-size: 2.2rem; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <div class="title-container">
+            <div class="main-title">DESAFIO DAS PERMUTAÇÕES</div>
+            <div class="subtitle">Laboratório Prático de Análise Combinatória</div>
+        </div>
+        <button class="btn-start" onclick="startGame()">Iniciar Atividade</button>
+    </div>
+
+    <div id="game-container">
+        <header>
+            <h1>✏️ EXERCÍCIO PRÁTICO ✏️</h1>
+        </header>
+
+        <div class="char-banner" id="character-zone">
+            <div class="char-avatar" id="char-pic">📋</div>
+            <div class="char-dialogue">
+                <div class="char-name" id="char-name">Carregando...</div>
+                <div class="char-text" id="char-text">Preparando os exercícios do quadro...</div>
+            </div>
+        </div>
+
+        <div class="workspace">
+            <div class="card game-core">
+                <div class="stage-badge" id="stage-label">EXERCÍCIO: 1 / 3</div>
+                <div class="counter-badge" id="counter-label">0 / 0</div>
+
+                <div class="slots-container" id="board"></div>
+
+                <div class="feedback-banner" id="feedback">
+                    Arraste as letras para mudar a ordem e formar novos anagramas!
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="card">
+                    <div class="panel-title">Anagramas Encontrados</div>
+                    <div class="collection-grid" id="collection"></div>
+                </div>
+
+                <div class="card math-box">
+                    <div class="panel-title">Fórmula Aplicada</div>
+                    <div class="math-formula" id="math-display">P_n = n!</div>
+                    <div id="math-explanation" style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
+                        Aguardando início...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = [
+            { 
+                word: "SOL", 
+                charName: "Profª Ana (Matemática)", 
+                charPic: "👩‍🏫",
+                dialogues: {
+                    start: "Vamos começar com a palavra SOL. Como ela tem 3 letras diferentes, calculamos 3 × 2 × 1. Consegue encontrar todos os 6 anagramas possíveis?",
+                    success: "Muito bem! Essa sequência é válida e formou um novo anagrama.",
+                    repeated: "Atenção, você já listou essa mesma ordem de letras antes. Tente uma nova combinação!",
+                    clear: "Excelente! Encontramos todas as possibilidades para a palavra SOL. Vamos para o próximo nível."
+                }
+            },
+            { 
+                word: "VIVO", 
+                charName: "Lucas (Monitor da Disciplina)", 
+                charPic: "🧑‍🎓",
+                dialogues: {
+                    start: "Agora temos a palavra VIVO. Fique atento: há letras repetidas (dois V e dois O). Isso reduz o número total de anagramas únicos. Encontre as 6 variações!",
+                    success: "Bexiga, isso mesmo! Mais uma combinação computada com sucesso.",
+                    repeated: "Essa combinação resulta na mesma palavra visual que você já achou. Mude as letras de lugar!",
+                    clear: "Perfeito! Você dominou o caso dos elementos repetidos. Último desafio à frente."
+                }
+            },
+            { 
+                word: "NAVE", 
+                charName: "Prof. Roberto (Coordenador)", 
+                charPic: "👨‍💼",
+                dialogues: {
+                    start: "Para fechar a lista de exercícios, vamos usar a palavra NAVE. Com 4 letras totalmente distintas, o cálculo é 4! = 24 possibilidades. Boa sorte!",
+                    success: "Ótimo raciocínio! O anagrama foi registrado na nossa lista.",
+                    repeated: "Essa ordem já foi preenchida na tabela lateral. Altere a posição dos blocos.",
+                    clear: "Parabéns! Todos os anagramas foram decifrados e a atividade foi concluída!"
+                }
+            }
+        ];
+
+        let currentStage = 0;
+        let activeArrangement = [];
+        let discoveredPerms = new Set();
+        let targetPerms = new Set();
+        let dragSourceElement = null;
+
+        const board = document.getElementById("board");
+        const stageLabel = document.getElementById("stage-label");
+        const counterLabel = document.getElementById("counter-label");
+        const feedback = document.getElementById("feedback");
+        const collection = document.getElementById("collection");
+        const mathDisplay = document.getElementById("math-display");
+        const mathExplanation = document.getElementById("math-explanation");
+        const charZone = document.getElementById("character-zone");
+        
+        const charName = document.getElementById("char-name");
+        const charPic = document.getElementById("char-pic");
+        const charText = document.getElementById("char-text");
+
+        function startGame() {
+            const startScreen = document.getElementById("start-screen");
+            const gameContainer = document.getElementById("game-container");
+            
+            startScreen.style.opacity = "0";
+            startScreen.style.transform = "scale(1.1)";
+            
+            setTimeout(() => {
+                startScreen.style.display = "none";
+                gameContainer.style.display = "block";
+                setTimeout(() => {
+                    gameContainer.style.opacity = "1";
+                    gameContainer.style.transform = "scale(1)";
+                    loadStage();
+                }, 50);
+            }, 500);
+        }
+
+        function generateAllPermutations(string) {
+            const outputs = [];
+            const permute = (arr, m = []) => {
+                if (arr.length === 0) { outputs.push(m.join('')); } 
+                else {
+                    const tracking = new Set();
+                    for (let i = 0; i < arr.length; i++) {
+                        if (tracking.has(arr[i])) continue;
+                        tracking.add(arr[i]);
+                        let current = arr.slice();
+                        let next = current.splice(i, 1);
+                        permute(current.slice(), m.concat(next));
+                    }
+                }
+            };
+            permute(string.split(''));
+            return new Set(outputs);
+        }
+
+        function factorial(num) { return num <= 1 ? 1 : num * factorial(num - 1); }
+
+        function triggerVisualFeedback(type) {
+            charZone.classList.remove("shake-error", "pulse-success");
+            void charZone.offsetWidth; 
+            
+            if (type === "error") {
+                charZone.classList.add("shake-error");
+            } else if (type === "success") {
+                charZone.classList.add("pulse-success");
+            }
+        }
+
+        function updateCharacter(type) {
+            const currentData = CONFIG[currentStage];
+            charName.innerText = currentData.charName;
+            charPic.innerText = currentData.charPic;
+            charText.innerText = currentData.dialogues[type];
+        }
+
+        function processMathData(word) {
+            const frequency = {};
+            for (let char of word) frequency[char] = (frequency[char] || 0) + 1;
+
+            let numerator = factorial(word.length);
+            let denominator = 1;
+            let repetitions = [];
+
+            for (let key in frequency) {
+                if (frequency[key] > 1) {
+                    denominator *= factorial(frequency[key]);
+                    repetitions.push(`${frequency[key]}!`);
+                }
+            }
+
+            const totalCalculated = numerator / denominator;
+
+            if (repetitions.length > 0) {
+                mathDisplay.innerText = `P_${word.length}^(${repetitions.join(',')}) = ${word.length}! / ${repetitions.join(' × ')}`;
+                mathExplanation.innerHTML = `⚠️ <strong>Elementos Repetidos!</strong><br>Para desconsiderar palavras visualmente idênticas, dividimos o total pelo fatorial das repetições:<br><strong>Cálculo:</strong> ${numerator} / ${denominator} = <strong>${totalCalculated} anagramas únicos.</strong>`;
+            } else {
+                mathDisplay.innerText = `P_${word.length} = ${word.length}!`;
+                mathExplanation.innerHTML = `✨ <strong>Elementos Distintos!</strong><br>Multiplicação decrescente baseada no número de letras disponíveis para cada posição:<br><strong>Cálculo:</strong> ${word.length} × ${word.length - 1} × ... = <strong>${totalCalculated} combinações possíveis.</strong>`;
+            }
+        }
+
+        function loadStage() {
+            if (currentStage >= CONFIG.length) return;
+            const currentData = CONFIG[currentStage];
+            discoveredPerms.clear();
+            targetPerms = generateAllPermutations(currentData.word);
+            activeArrangement = currentData.word.split('');
+
+            stageLabel.innerText = `EXERCÍCIO: ${currentStage + 1} / ${CONFIG.length}`;
+            collection.innerHTML = "";
+            
+            updateScoreboard();
+            processMathData(currentData.word);
+            buildDOMNodes();
+            updateCharacter("start");
+
+            evaluateCurrentState(true); 
+        }
+
+        function buildDOMNodes() {
+            board.innerHTML = "";
+            activeArrangement.forEach((char, idx) => {
+                const node = document.createElement("div");
+                node.classList.add("letter-node");
+                node.innerText = char;
+                node.draggable = true;
+                node.setAttribute("data-index", idx);
+
+                node.addEventListener("dragstart", handleDragStart);
+                node.addEventListener("dragover", handleDragOver);
+                node.addEventListener("dragleave", handleDragLeave);
+                node.addEventListener("drop", handleDrop);
+                node.addEventListener("dragend", handleDragEnd);
+
+                board.appendChild(node);
+            });
+        }
+
+        function handleDragStart(e) {
+            dragSourceElement = this;
+            this.classList.add("dragging");
+            e.dataTransfer.effectAllowed = "move";
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            this.classList.add("over");
+        }
+
+        function handleDragLeave() { this.classList.remove("over"); }
+
+        function handleDrop(e) {
+            e.stopPropagation();
+            if (dragSourceElement !== this) {
+                const sourceIdx = parseInt(dragSourceElement.getAttribute("data-index"));
+                const targetIdx = parseInt(this.getAttribute("data-index"));
+
+                const swapBuffer = activeArrangement[sourceIdx];
+                activeArrangement[sourceIdx] = activeArrangement[targetIdx];
+                activeArrangement[targetIdx] = swapBuffer;
+
+                buildDOMNodes();
+                evaluateCurrentState(false);
+            }
+            this.classList.remove("over");
+        }
+
+        function handleDragEnd() {
+            this.classList.remove("dragging");
+            document.querySelectorAll('.letter-node').forEach(node => node.classList.remove('over'));
+        }
+
+        function evaluateCurrentState(isSilentSetup) {
+            const combination = activeArrangement.join('');
+
+            if (discoveredPerms.has(combination)) {
+                if(!isSilentSetup) {
+                    feedback.innerText = `🚨 COMBINAÇÃO REPETIDA!`;
+                    feedback.style.color = "var(--secondary)";
+                    updateCharacter("repeated");
+                    triggerVisualFeedback("error");
+                }
+            } else {
+                discoveredPerms.add(combination);
+                
+                const uiItem = document.createElement("div");
+                uiItem.classList.add("discovered-item");
+                uiItem.innerText = combination;
+                collection.appendChild(uiItem);
+                collection.scrollTop = collection.scrollHeight;
+
+                if(!isSilentSetup) {
+                    feedback.innerText = `✓ ANAGRAMA NOVO: "${combination}"`;
+                    feedback.style.color = "var(--success)";
+                    updateCharacter("success");
+                    triggerVisualFeedback("success");
+                }
+                updateScoreboard();
+
+                if (discoveredPerms.size === targetPerms.size) {
+                    updateCharacter("clear");
+                    setTimeout(triggerNextStage, 1800);
+                }
+            }
+        }
+
+        function updateScoreboard() {
+            counterLabel.innerText = `${discoveredPerms.size} / ${targetPerms.size}`;
+        }
+
+        function triggerNextStage() {
+            currentStage++;
+            if (currentStage < CONFIG.length) {
+                feedback.innerText = "Preparando o próximo exercício...";
+                feedback.style.color = "var(--primary)";
+                setTimeout(loadStage, 600);
+            } else {
+                charZone.style.borderColor = "var(--success)";
+                charName.innerText = "QUADRO FINAL";
+                charPic.innerText = "🏆";
+                charText.innerText = "Excelente trabalho! Toda a turma conseguiu compreender os conceitos teóricos através da prática.";
+
+                board.innerHTML = `
+                    <div class="success-screen">
+                        <h2>🚀 ATIVIDADE CONCLUÍDA!</h2>
+                        <p style="color: var(--text-muted); font-size: 1.1rem;">Todas as permutações e anagramas propostos foram resolvidos.</p>
+                    </div>
+                `;
+                feedback.innerText = "EXERCÍCIOS RESOLVIDOS — 100% DE APROVEITAMENTO.";
+                feedback.style.color = "var(--success)";
+            }
+        }
+    </script>
+</body>
+</html>
